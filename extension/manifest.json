@@ -1,0 +1,54 @@
+{
+  "manifest_version": 3,
+  "name": "TrackVerse",
+  "version": "1.0.0",
+  "description": "Automatically tracks internship and hackathon applications — zero manual input.",
+
+  "permissions": ["storage", "activeTab"],
+
+  "host_permissions": [
+    "http://127.0.0.1:8000/*",
+    "https://www.linkedin.com/*",
+    "https://unstop.com/*",
+    "https://devfolio.co/*",
+    "https://devpost.com/*",
+    "https://internshala.com/*",
+    "https://dare2compete.com/*"
+  ],
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.linkedin.com/jobs/*",
+        "https://unstop.com/*",
+        "https://devfolio.co/*",
+        "https://devpost.com/*",
+        "https://internshala.com/*",
+        "https://dare2compete.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "TrackVerse",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    }
+  },
+
+  "options_page": "options.html"
+}

@@ -1,0 +1,16 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+sqlalchemy==2.0.35
+pydantic==2.9.2
+python-dateutil==2.9.0
+anthropic==0.39.0
+python-dotenv==1.0.1
+
+# Real Gmail OAuth (see routers/gmail.py):
+google-auth==2.34.0
+google-auth-oauthlib==1.2.1
+google-api-python-client==2.146.0
+
+# Uncomment when migrating to PostgreSQL (Phase 3):
+# psycopg2-binary==2.9.9
+# pgvector==0.3.4

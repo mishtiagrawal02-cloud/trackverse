@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip install *)",
+      "Bash(uvicorn backend.main:app *)",
+      "Bash(kill *)",
+      "Bash(curl *)",
+      "Bash(npm run *)",
+      "Bash(lsof -ti:8000)",
+      "Bash(tee /tmp/uvicorn.log)",
+      "Bash(lsof *)",
+      "Bash(awk 'NR==4{$0=\"from fastapi import APIRouter, Depends, HTTPException, status\\\\nfrom fastapi.responses = RedirectResponse\"}1' /Users/mishtiagarwal/Documents/projects/trackverse/backend/routers/auth.py)",
+      "Bash(venv/bin/uvicorn backend.main:app *)",
+      "Bash(pkill -f \"uvicorn.*backend\\\\.main:app\")",
+      "Bash(python3 -m json.tool)",
+      "Bash(pkill -f \"uvicorn.*backend.main\")",
+      "Bash(python3 -mystate\" | python3 -m json.tool)",
+      "Bash(sqlite3 *)",
+      "Bash(python3 -c \"from database import Base, engine; from import models; Base.metadata.create_all\\(engine\\); print\\('Tables created'\\)\")",
+      "Bash(python3 *)"
+    ]
+  }
+}

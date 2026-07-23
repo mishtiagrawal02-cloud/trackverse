@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>TrackVerse — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="assets/style.css"/>
+</head>
+<body>
+
+<div class="orbs"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="logo-row"><div class="logo-gem">⬡</div><span class="logo-name">TrackVerse</span></div>
+      <div class="logo-ver">v1.0 · PHASE 1 & 2</div>
+    </div>
+    <div class="nl">Workspace</div>
+    <a class="ni on" href="index.html"><span class="ni-ic">◈</span>Dashboard<span class="nb" id="nb-total">0</span></a>
+    <a class="ni" href="calendar.html"><span class="ni-ic">📅</span>Calendar<span class="nb" style="background:var(--amberdim);color:var(--amber)">New</span></a>
+    <div class="ni"><span class="ni-ic">✉</span>Gmail Sync<span class="nb" style="background:var(--adim);color:var(--accent)">Live</span></div>
+    <div class="ni"><span class="ni-ic">◇</span>Analytics<span class="nb nb-soon">Phase 4</span></div>
+    <div class="nl" style="margin-top:8px">Intelligence</div>
+    <div class="ni"><span class="ni-ic">◈</span>Market Fit<span class="nb nb-soon">Phase 5</span></div>
+    <div class="ni"><span class="ni-ic">◎</span>Interview Prep<span class="nb nb-soon">Phase 8</span></div>
+    <div class="sb-foot">
+      <div class="user-pill">
+        <div class="uav">S</div>
+        <div><div class="uname">Student</div><div class="live-dot">syncing</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="tb-left"><h1>Dashboard</h1><p>Everything you've applied to — tracked automatically.</p></div>
+      <div class="tb-right">
+        <button class="btn btn-ghost" onclick="openModal()">+ Manual add</button>
+        <button class="btn btn-primary" onclick="syncGmail()">✉ Sync Gmail</button>
+      </div>
+    </div>
+
+    <div class="install-banner" id="install-banner">
+      <div class="ib-icon">🧩</div>
+      <div class="ib-text"><h3>Install the TrackVerse Chrome Extension</h3><p>Auto-captures every application — zero manual input.</p></div>
+      <div class="ib-right">
+        <button class="btn btn-amber" onclick="alert('Load /extension as an unpacked extension via chrome://extensions')">⬇ Install Extension</button>
+        <button class="ib-close" onclick="this.closest('.install-banner').remove()">✕</button>
+      </div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="fbar" id="fbar">
+      <button class="chip on" onclick="setFilter('All',this)">All</button>
+      <button class="chip" onclick="setFilter('Internship',this)">Internship</button>
+      <button class="chip" onclick="setFilter('Hackathon',this)">Hackathon</button>
+      <button class="chip" onclick="setFilter('Fellowship',this)">Fellowship</button>
+      <button class="chip" onclick="setFilter('Research',this)">Research</button>
+      <div class="srch"><span class="srch-ic">⌕</span><input type="text" id="search" placeholder="Search…" oninput="renderTable()"/></div>
+    </div>
+
+    <div class="tbl-wrap">
+      <div class="tbl-head"><div class="th">Application</div><div class="th">Platform</div><div class="th">Type</div><div class="th">Status</div><div class="th">Deadline</div><div class="th"></div></div>
+      <div id="tbody"></div>
+    </div>
+  </main>
+</div>
+
+<div class="overlay" id="modal">
+  <div class="modal">
+    <button class="m-close" onclick="closeModal()">✕</button>
+    <div class="m-title">Add application</div>
+    <div class="m-sub">Log manually — the extension does this automatically.</div>
+    <div class="fg">
+      <div class="ff full"><label class="fl">Organisation / Event</label><input class="fi" id="f-name" placeholder="e.g. Google"/></div>
+      <div class="ff"><label class="fl">Role</label><input class="fi" id="f-role" placeholder="SWE Intern"/></div>
+      <div class="ff"><label class="fl">Platform</label>
+        <select class="fsel" id="f-platform"><option>LinkedIn</option><option>Unstop</option><option>Devfolio</option><option>Devpost</option><option>Internshala</option><option>Dare2Compete</option><option>Other</option></select>
+      </div>
+      <div class="ff"><label class="fl">Type</label>
+        <select class="fsel" id="f-type"><option>Internship</option><option>Hackathon</option><option>Fellowship</option><option>Research</option><option>Other</option></select>
+      </div>
+      <div class="ff"><label class="fl">Status</label>
+        <select class="fsel" id="f-status"><option>Applied</option><option>Shortlisted</option><option>Selected</option><option>Rejected</option><option>Ghosted</option></select>
+      </div>
+      <div class="ff"><label class="fl">Deadline</label><input class="fi" id="f-deadline" type="date"/></div>
+    </div>
+    <div class="m-acts"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="addApp()">Add</button></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="assets/cursor.js"></script>
+<script src="assets/api.js"></script>
+<script>
+const PC={LinkedIn:'#0A66C2',Unstop:'#219EBC',Devfolio:'#8ECAE6',Devpost:'#023047',Internshala:'#FFB703',Dare2Compete:'#FB8500',Other:'#5B7D8A'};
+let apps=[], filter='All';
+const TCOLS={success:'#219EBC',error:'#FB8500',info:'#8ECAE6',warn:'#FFB703'};
+
+function toast(msg,type='info'){
+  const wrap=document.getElementById('toasts');
+  const el=document.createElement('div');el.className='toast';
+  el.innerHTML=`<span class="tdot" style="background:${TCOLS[type]};box-shadow:0 0 7px ${TCOLS[type]}"></span>${msg}`;
+  wrap.appendChild(el);
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),250);},3200);
+}
+
+async function loadApplications(){
+  try{ apps = await apiGet('/api/applications/'); render(); }
+  catch(e){ toast('Backend not reachable — is uvicorn running?','error'); console.error(e); }
+}
+
+function openModal(){document.getElementById('modal').classList.add('open');}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+
+async function addApp(){
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){toast('Name required','error');return;}
+  const payload={
+    name, role:document.getElementById('f-role').value.trim(),
+    platform:document.getElementById('f-platform').value,
+    type:document.getElementById('f-type').value,
+    status:document.getElementById('f-status').value,
+    deadline:document.getElementById('f-deadline').value||null,
+  };
+  try{ await apiPost('/api/applications/',payload); closeModal(); toast(`Captured — ${name}`,'success'); loadApplications(); }
+  catch(e){ toast('Failed to save','error'); }
+}
+
+async function del(id){ try{ await apiDelete(`/api/applications/${id}`); toast('Removed','warn'); loadApplications(); }catch(e){toast('Delete failed','error');} }
+async function upStatus(id,val){ try{ await apiPatch(`/api/applications/${id}`,{status:val}); toast(`Status → ${val}`,'info'); loadApplications(); }catch(e){toast('Update failed','error');} }
+
+async function syncGmail(){
+  toast('Syncing Gmail…','info');
+  try{
+    const r = await apiPost('/api/gmail/sync', {});
+    toast(`Synced — ${r.applications_updated} statuses updated, ${r.calendar_events_created} academic dates found`,'success');
+    loadApplications();
+  }catch(e){ toast('Gmail sync failed — connect first via /api/gmail/connect-demo','error'); }
+}
+
+function setFilter(f,el){filter=f;document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');renderTable();}
+
+function dlInfo(dl){
+  if(!dl)return{t:'—',c:'dl-ok'};
+  const today=new Date();today.setHours(0,0,0,0);
+  const d=new Date(dl);const diff=Math.ceil((d-today)/86400000);
+  if(diff<0)return{t:`${Math.abs(diff)}d ago`,c:'dl-past'};
+  if(diff===0)return{t:'Today',c:'dl-near'};
+  if(diff<=5)return{t:`${diff}d left`,c:'dl-near'};
+  return{t:dl,c:'dl-ok'};
+}
+
+function renderStats(){
+  const ct={Applied:0,Shortlisted:0,Selected:0,Rejected:0};
+  apps.forEach(a=>{if(ct[a.status]!==undefined)ct[a.status]++;});
+  document.getElementById('nb-total').textContent=apps.length;
+  document.getElementById('stats').innerHTML=`
+    <div class="sc s0"><div class="sc-label">Total</div><div class="sc-val">${apps.length}</div><div class="sc-sub">all time</div></div>
+    <div class="sc s1"><div class="sc-label">Applied</div><div class="sc-val">${ct.Applied}</div><div class="sc-sub">awaiting</div></div>
+    <div class="sc s2"><div class="sc-label">Shortlisted</div><div class="sc-val">${ct.Shortlisted}</div><div class="sc-sub">in progress</div></div>
+    <div class="sc s3"><div class="sc-label">Selected</div><div class="sc-val">${ct.Selected}</div><div class="sc-sub">🎉</div></div>
+    <div class="sc s4"><div class="sc-label">Rejected</div><div class="sc-val">${ct.Rejected}</div><div class="sc-sub">keep going</div></div>`;
+  refreshCursorTargets();
+}
+
+function renderTable(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  const rows=apps.filter(a=>{
+    const mf=filter==='All'||a.type===filter;
+    const ms=!q||a.name.toLowerCase().includes(q)||(a.role||'').toLowerCase().includes(q)||a.platform.toLowerCase().includes(q);
+    return mf&&ms;
+  });
+  if(!rows.length){
+    document.getElementById('tbody').innerHTML=`<div class="empty"><div class="empty-ic">◈</div><div class="empty-t">${apps.length===0?'No applications yet':'No results'}</div><div class="empty-s">${apps.length===0?'Install the extension or add one manually.':'Try a different filter.'}</div></div>`;
+    return;
+  }
+  const OPTS=['Applied','Shortlisted','Selected','Rejected','Ghosted'];
+  document.getElementById('tbody').innerHTML=rows.map(a=>{
+    const dl=dlInfo(a.deadline);
+    const sc=a.status.toLowerCase();
+    const opts=OPTS.map(s=>`<option value="${s}"${a.status===s?' selected':''}>${s}</option>`).join('');
+    return `<div class="row">
+      <div><div class="rname">${a.name}</div><div class="rorg">${a.role||''}</div></div>
+      <div class="rpf"><span class="rpdot" style="background:${PC[a.platform]||'#5B7D8A'}"></span>${a.platform}</div>
+      <div><span class="ttag tt-${a.type.toLowerCase()}">${a.type}</span></div>
+      <div><select class="sstat ss-${sc}" onchange="upStatus(${a.id},this.value)">${opts}</select></div>
+      <div class="${dl.c} rdl">${dl.t}</div>
+      <div class="racts"><button class="ract del" onclick="del(${a.id})">✕</button></div>
+    </div>`;
+  }).join('');
+  refreshCursorTargets();
+}
+
+function render(){renderStats();renderTable();}
+
+loadApplications();
+setInterval(()=>{ if(document.visibilityState==='visible') loadApplications(); },3000);
+</script>
+</body>
+</html>

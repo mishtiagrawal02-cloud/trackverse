@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>TrackVerse — Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="assets/style.css"/>
+</head>
+<body>
+
+<div class="orbs"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="logo-row"><div class="logo-gem">⬡</div><span class="logo-name">TrackVerse</span></div>
+      <div class="logo-ver">v1.0 · PHASE 1 & 2</div>
+    </div>
+    <div class="nl">Workspace</div>
+    <a class="ni" href="index.html"><span class="ni-ic">◈</span>Dashboard</a>
+    <a class="ni on" href="calendar.html"><span class="ni-ic">📅</span>Calendar<span class="nb" style="background:var(--amberdim);color:var(--amber)">New</span></a>
+    <div class="ni"><span class="ni-ic">✉</span>Gmail Sync<span class="nb" style="background:var(--adim);color:var(--accent)">Live</span></div>
+    <div class="ni"><span class="ni-ic">◇</span>Analytics<span class="nb nb-soon">Phase 4</span></div>
+    <div class="sb-foot">
+      <div class="user-pill"><div class="uav">S</div><div><div class="uname">Student</div><div class="live-dot">syncing</div></div></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="tb-left"><h1>Calendar</h1><p>Application deadlines and academic dates — one unified view.</p></div>
+      <div class="tb-right">
+        <button class="btn btn-ghost" onclick="openModal()">+ Add event</button>
+        <button class="btn btn-primary" onclick="syncGmail()">✉ Sync academic dates</button>
+      </div>
+    </div>
+
+    <div class="cal-wrap">
+      <div class="cal-head">
+        <div class="cal-title" id="cal-title">—</div>
+        <div class="cal-nav">
+          <button class="btn btn-ghost" onclick="shiftMonth(-1)">‹ Prev</button>
+          <button class="btn btn-ghost" onclick="goToday()">Today</button>
+          <button class="btn btn-ghost" onclick="shiftMonth(1)">Next ›</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="cal-dow"></div>
+      <div class="cal-grid" id="cal-grid" style="margin-top:6px"></div>
+      <div class="cal-legend">
+        <div class="leg-item"><span class="leg-dot" style="background:#FFB703"></span>Application deadline</div>
+        <div class="leg-item"><span class="leg-dot" style="background:#8ECAE6"></span>Academic exam</div>
+        <div class="leg-item"><span class="leg-dot" style="background:#219EBC"></span>Assignment / paper submission</div>
+        <div class="leg-item"><span class="leg-dot" style="background:#9FC3D1"></span>Manual event</div>
+      </div>
+    </div>
+
+    <div class="tbl-wrap" id="upcoming-wrap">
+      <div class="tbl-head" style="grid-template-columns:2fr 1fr 1fr 60px"><div class="th">Event</div><div class="th">Type</div><div class="th">Date</div><div class="th"></div></div>
+      <div id="upcoming-list"></div>
+    </div>
+  </main>
+</div>
+
+<div class="overlay" id="modal">
+  <div class="modal">
+    <button class="m-close" onclick="closeModal()">✕</button>
+    <div class="m-title">Add calendar event</div>
+    <div class="m-sub">Manually add an academic date or reminder.</div>
+    <div class="fg">
+      <div class="ff full"><label class="fl">Title</label><input class="fi" id="f-title" placeholder="e.g. Mid-sem exam — DBMS"/></div>
+      <div class="ff"><label class="fl">Type</label>
+        <select class="fsel" id="f-type"><option value="academic_exam">Academic exam</option><option value="academic_submission">Assignment / paper</option><option value="manual">Other reminder</option></select>
+      </div>
+      <div class="ff"><label class="fl">Date</label><input class="fi" id="f-date" type="date"/></div>
+    </div>
+    <div class="m-acts"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="addEvent()">Add</button></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="assets/cursor.js"></script>
+<script src="assets/api.js"></script>
+<script>
+const TCOLS={success:'#219EBC',error:'#FB8500',info:'#8ECAE6',warn:'#FFB703'};
+const EVT_COLOR={application_deadline:'#FFB703',academic_exam:'#8ECAE6',academic_submission:'#219EBC',manual:'#9FC3D1'};
+const EVT_CLASS={application_deadline:'evt-deadline',academic_exam:'evt-exam',academic_submission:'evt-submission',manual:'evt-manual'};
+const EVT_LABEL={application_deadline:'Deadline',academic_exam:'Exam',academic_submission:'Submission',manual:'Reminder'};
+
+let events=[], viewDate=new Date();
+
+function toast(msg,type='info'){
+  const wrap=document.getElementById('toasts');
+  const el=document.createElement('div');el.className='toast';
+  el.innerHTML=`<span class="tdot" style="background:${TCOLS[type]};box-shadow:0 0 7px ${TCOLS[type]}"></span>${msg}`;
+  wrap.appendChild(el);
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),250);},3200);
+}
+
+function openModal(){document.getElementById('modal').classList.add('open');}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+
+async function loadEvents(){
+  try{ events = await apiGet('/api/calendar/events'); renderAll(); }
+  catch(e){ toast('Backend not reachable','error'); }
+}
+
+async function addEvent(){
+  const title=document.getElementById('f-title').value.trim();
+  const date=document.getElementById('f-date').value;
+  if(!title||!date){toast('Title and date required','error');return;}
+  try{
+    await apiPost('/api/calendar/events',{title,event_type:document.getElementById('f-type').value,event_date:date,source:'manual'});
+    closeModal(); toast('Event added','success'); loadEvents();
+  }catch(e){toast('Failed to add event','error');}
+}
+
+async function delEvent(id){ try{ await apiDelete(`/api/calendar/events/${id}`); toast('Removed','warn'); loadEvents(); }catch(e){toast('Delete failed','error');} }
+
+async function syncGmail(){
+  toast('Scanning inbox for academic dates…','info');
+  try{
+    const r = await apiPost('/api/gmail/sync', {});
+    toast(`Found ${r.calendar_events_created} academic dates, updated ${r.applications_updated} statuses`,'success');
+    loadEvents();
+  }catch(e){ toast('Sync failed — connect Gmail first','error'); }
+}
+
+function shiftMonth(n){ viewDate.setMonth(viewDate.getMonth()+n); renderCalendar(); }
+function goToday(){ viewDate=new Date(); renderCalendar(); }
+
+function renderDow(){
+  document.getElementById('cal-dow').innerHTML = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="cal-dow">${d}</div>`).join('');
+}
+
+function renderCalendar(){
+  const year=viewDate.getFullYear(), month=viewDate.getMonth();
+  document.getElementById('cal-title').textContent = viewDate.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  const firstDay = new Date(year,month,1).getDay();
+  const daysInMonth = new Date(year,month+1,0).getDate();
+  const todayStr = new Date().toISOString().split('T')[0];
+
+  const evByDate = {};
+  events.forEach(e=>{ (evByDate[e.event_date] = evByDate[e.event_date]||[]).push(e); });
+
+  let html='';
+  for(let i=0;i<firstDay;i++) html += `<div class="cal-day empty"></div>`;
+  for(let d=1; d<=daysInMonth; d++){
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = dateStr===todayStr;
+    const dayEvents = evByDate[dateStr]||[];
+    html += `<div class="cal-day${isToday?' today':''}">
+      <div class="cal-daynum">${d}</div>
+      ${dayEvents.slice(0,3).map(e=>`<div class="cal-evt ${EVT_CLASS[e.event_type]||'evt-manual'}" title="${e.title}">${e.title}</div>`).join('')}
+      ${dayEvents.length>3?`<div style="font-size:9px;color:var(--dim)">+${dayEvents.length-3} more</div>`:''}
+    </div>`;
+  }
+  document.getElementById('cal-grid').innerHTML = html;
+  refreshCursorTargets();
+}
+
+function renderUpcoming(){
+  const todayStr = new Date().toISOString().split('T')[0];
+  const upcoming = events.filter(e=>e.event_date>=todayStr).sort((a,b)=>a.event_date.localeCompare(b.event_date)).slice(0,15);
+  if(!upcoming.length){
+    document.getElementById('upcoming-list').innerHTML = `<div class="empty"><div class="empty-ic">📅</div><div class="empty-t">No upcoming events</div><div class="empty-s">Deadlines and academic dates will appear here automatically.</div></div>`;
+    return;
+  }
+  document.getElementById('upcoming-list').innerHTML = upcoming.map(e=>`
+    <div class="row" style="grid-template-columns:2fr 1fr 1fr 60px">
+      <div><div class="rname">${e.title}</div></div>
+      <div><span class="ttag" style="background:${EVT_COLOR[e.event_type]}22;color:${EVT_COLOR[e.event_type]}">${EVT_LABEL[e.event_type]||e.event_type}</span></div>
+      <div class="rdl dl-ok">${e.event_date}</div>
+      <div class="racts"><button class="ract del" onclick="delEvent(${e.id})">✕</button></div>
+    </div>`).join('');
+  refreshCursorTargets();
+}
+
+function renderAll(){ renderDow(); renderCalendar(); renderUpcoming(); }
+
+loadEvents();
+setInterval(()=>{ if(document.visibilityState==='visible') loadEvents(); },5000);
+</script>
+</body>
+</html>

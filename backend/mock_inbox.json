@@ -1,0 +1,30 @@
+[
+  {
+    "subject": "Your application has been received — SWE Intern 2026",
+    "body": "Dear Candidate, thank you for applying to the Software Engineering Internship at Google. We have received your application and will review it shortly."
+  },
+  {
+    "subject": "Update on your Walmart Labs application",
+    "body": "Congratulations! Your profile has been shortlisted and you are moving forward to the next round. We will share interview details shortly."
+  },
+  {
+    "subject": "Regarding your Mozilla Fellowship application",
+    "body": "Thank you for your interest in the Mozilla Open Web Fellowship. Unfortunately, after careful review, we will not be moving forward with your application this cycle."
+  },
+  {
+    "subject": "Offer Letter — HackWithInfy Winner",
+    "body": "Congratulations! You have been selected as a winner of HackWithInfy. Please find your offer details attached. Welcome to the team."
+  },
+  {
+    "subject": "End Semester Examination Schedule — CSE Department",
+    "body": "Dear Student, this is to inform you that the End Semester Examination for all CSE courses will begin on 15th December 2026. Please check the detailed timetable on the portal."
+  },
+  {
+    "subject": "Reminder: Assignment 3 Submission Deadline",
+    "body": "This is a reminder that Assignment 3 for Data Structures and Algorithms is due by 20th August 2026. Late submissions will not be accepted."
+  },
+  {
+    "subject": "Term Paper Submission — Machine Learning Course",
+    "body": "Please submit your term paper for the Machine Learning course on or before 5th September 2026 through the portal."
+  }
+]
